@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A play button with "bye" swoosh lines trailing behind it. Safe zone is the middle 66dp. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- swoosh lines -->
+    <path
+        android:strokeColor="#FFF4EBD9"
+        android:strokeWidth="4"
+        android:strokeLineCap="round"
+        android:pathData="M27,44 L41,44 M23,54 L41,54 M27,64 L41,64" />
+    <!-- rounded play triangle -->
+    <path
+        android:fillColor="#FFF4EBD9"
+        android:pathData="M48,36.5 C48,33.4 51.3,31.5 54,33 L80,48.8 C82.6,50.4 82.6,57.6 80,59.2 L54,75 C51.3,76.5 48,74.6 48,71.5 Z" />
+</vector>
