@@ -1,18 +1,53 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- A play button with "bye" swoosh lines trailing behind it. Safe zone is the middle 66dp. -->
+<!-- "Off the telly": a retro TV with a crossed-out AD on screen. Safe zone is the middle 66dp. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- swoosh lines -->
+    <!-- antennae -->
     <path
         android:strokeColor="#FFF4EBD9"
-        android:strokeWidth="4"
+        android:strokeWidth="2.5"
         android:strokeLineCap="round"
-        android:pathData="M27,44 L41,44 M23,54 L41,54 M27,64 L41,64" />
-    <!-- rounded play triangle -->
+        android:pathData="M54,37 L45,26 M54,37 L63,26" />
     <path
         android:fillColor="#FFF4EBD9"
-        android:pathData="M48,36.5 C48,33.4 51.3,31.5 54,33 L80,48.8 C82.6,50.4 82.6,57.6 80,59.2 L54,75 C51.3,76.5 48,74.6 48,71.5 Z" />
+        android:pathData="M42.5,26 a2.5,2.5 0 1,0 5,0 a2.5,2.5 0 1,0 -5,0 Z M60.5,26 a2.5,2.5 0 1,0 5,0 a2.5,2.5 0 1,0 -5,0 Z" />
+    <!-- feet -->
+    <path
+        android:strokeColor="#FFF4EBD9"
+        android:strokeWidth="3"
+        android:strokeLineCap="round"
+        android:pathData="M37,73 L35,78 M71,73 L73,78" />
+    <!-- cabinet -->
+    <path
+        android:fillColor="#FFF4EBD9"
+        android:pathData="M35,37 H73 A7,7 0 0 1 80,44 V67 A7,7 0 0 1 73,74 H35 A7,7 0 0 1 28,67 V44 A7,7 0 0 1 35,37 Z" />
+    <!-- screen -->
+    <path
+        android:fillColor="#FF1F6F66"
+        android:pathData="M37,41 H61 A5,5 0 0 1 66,46 V65 A5,5 0 0 1 61,70 H37 A5,5 0 0 1 32,65 V46 A5,5 0 0 1 37,41 Z" />
+    <!-- knobs and speaker grille -->
+    <path
+        android:fillColor="#FF16191C"
+        android:pathData="M70,48 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0 Z M70,57 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0 Z" />
+    <path
+        android:strokeColor="#FF16191C"
+        android:strokeWidth="1.5"
+        android:strokeLineCap="round"
+        android:pathData="M70.5,64 H75.5 M70.5,67 H75.5" />
+    <!-- "AD" lettering -->
+    <path
+        android:strokeColor="#FFF4EBD9"
+        android:strokeWidth="2.4"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M41,60.5 L44.75,49.5 L48.5,60.5 M42.3,56.6 H47.2 M51,49.5 V60.5 H53.5 C58.5,60.5 58.5,49.5 53.5,49.5 Z" />
+    <!-- the strike -->
+    <path
+        android:strokeColor="#FFE8604C"
+        android:strokeWidth="3.5"
+        android:strokeLineCap="round"
+        android:pathData="M36,66 L62,45" />
 </vector>
