@@ -47,6 +47,8 @@ import androidx.core.view.WindowInsetsControllerCompat
 import com.google.android.gms.auth.api.identity.AuthorizationRequest
 import com.google.android.gms.auth.api.identity.AuthorizationResult
 import com.google.android.gms.auth.api.identity.Identity
+import com.google.android.gms.common.api.ApiException
+import com.google.android.gms.common.api.CommonStatusCodes
 import com.google.android.gms.common.api.Scope
 import com.wellsey.adios.data.YouTubeSync
 import com.wellsey.adios.data.YtIds
@@ -78,12 +80,18 @@ class MainActivity : ComponentActivity() {
 
     private val authLauncher =
         registerForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { result ->
+            if (result.data == null) {
+                vm.toast("Sign-in cancelled")
+                return@registerForActivityResult
+            }
             try {
                 val auth = Identity.getAuthorizationClient(this)
                     .getAuthorizationResultFromIntent(result.data)
                 handleAuth(auth)
+            } catch (e: ApiException) {
+                vm.toast(describeAuthError(e.statusCode))
             } catch (e: Exception) {
-                vm.toast("Sign-in cancelled")
+                vm.toast("Sign-in failed: ${e.message}")
             }
         }
 
@@ -238,8 +246,18 @@ class MainActivity : ComponentActivity() {
                 }
             }
             .addOnFailureListener { e ->
-                vm.toast("Google sign-in isn't set up: ${e.message}")
+                val code = (e as? ApiException)?.statusCode
+                vm.toast(if (code != null) describeAuthError(code) else "Sign-in failed: ${e.message}")
             }
+    }
+
+    private fun describeAuthError(code: Int): String = when (code) {
+        CommonStatusCodes.DEVELOPER_ERROR ->
+            "Google sign-in isn't set up for this build (error 10). See the README: the OAuth client " +
+                "needs package com.wellsey.adios and the SHA-1 of the key this APK was signed with."
+        CommonStatusCodes.CANCELED, 12501 -> "Sign-in cancelled"
+        CommonStatusCodes.NETWORK_ERROR -> "Sign-in failed: no connection to Google"
+        else -> "Sign-in failed: ${CommonStatusCodes.getStatusCodeString(code)} ($code)"
     }
 
     private fun handleAuth(result: AuthorizationResult) {
