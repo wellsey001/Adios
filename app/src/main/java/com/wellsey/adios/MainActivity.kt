@@ -1,6 +1,9 @@
 package com.wellsey.adios
 
+import android.Manifest
 import android.app.PictureInPictureParams
+import android.content.pm.PackageManager
+import android.os.Build
 import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.content.res.Configuration
@@ -15,10 +18,11 @@ import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.List
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
@@ -41,6 +45,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
@@ -53,7 +58,9 @@ import com.google.android.gms.common.api.Scope
 import com.wellsey.adios.data.YouTubeSync
 import com.wellsey.adios.data.YtIds
 import com.wellsey.adios.ui.AppViewModel
-import com.wellsey.adios.ui.ChannelsScreen
+import com.wellsey.adios.ui.ChannelScreen
+import com.wellsey.adios.ui.LibraryScreen
+import com.wellsey.adios.ui.MiniPlayer
 import com.wellsey.adios.ui.FeedScreen
 import com.wellsey.adios.ui.AdiosTheme
 import com.wellsey.adios.ui.PlayerScreen
@@ -103,21 +110,22 @@ class MainActivity : ComponentActivity() {
         setContent {
             AdiosTheme {
                 val np by vm.nowPlaying.collectAsState()
+                val expandedPlayer by vm.playerExpanded.collectAsState()
                 val landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
-                val immersive = np != null && (fullscreen || landscape)
+                val immersive = np != null && expandedPlayer && (fullscreen || landscape)
 
                 LaunchedEffect(immersive) { setSystemBarsHidden(immersive) }
 
                 when {
                     inPip && np != null -> VideoSurface(
                         vm, Modifier.fillMaxSize(),
-                        showControls = false, isFullscreen = true, onFullscreenToggle = {},
+                        showControls = false, onFullscreenToggle = {},
                     )
                     immersive -> {
                         BackHandler { exitFullscreen() }
                         VideoSurface(
                             vm, Modifier.fillMaxSize(),
-                            showControls = true, isFullscreen = true,
+                            showControls = true,
                             onFullscreenToggle = { if (!it) exitFullscreen() else enterFullscreen() },
                         )
                     }
@@ -130,50 +138,63 @@ class MainActivity : ComponentActivity() {
     @Composable
     private fun MainScaffold() {
         val np by vm.nowPlaying.collectAsState()
+        val expandedPlayer by vm.playerExpanded.collectAsState()
+        val channel by vm.channel.collectAsState()
         val busy by vm.busy.collectAsState()
         var tab by rememberSaveable { mutableStateOf(0) }
         val snackbar = remember { SnackbarHostState() }
+        val showFullPlayer = np != null && expandedPlayer
 
         LaunchedEffect(Unit) {
             vm.messages.collect { snackbar.showSnackbar(it) }
+        }
+        LaunchedEffect(np?.videoId) {
+            if (np != null) askForNotificationPermission()
         }
 
         Scaffold(
             snackbarHost = { SnackbarHost(snackbar) },
             bottomBar = {
-                if (np == null) {
-                    NavigationBar {
-                        listOf(
-                            Triple("Feed", Icons.Filled.Home, 0),
-                            Triple("Search", Icons.Filled.Search, 1),
-                            Triple("Channels", Icons.Filled.Favorite, 2),
-                            Triple("Settings", Icons.Filled.Settings, 3),
-                        ).forEach { (label, icon, index) ->
-                            NavigationBarItem(
-                                selected = tab == index,
-                                onClick = { tab = index },
-                                icon = { Icon(icon, contentDescription = label) },
-                                label = { Text(label) },
-                            )
+                if (!showFullPlayer) {
+                    Column {
+                        if (np != null) MiniPlayer(vm)
+                        NavigationBar {
+                            listOf(
+                                Triple("Feed", Icons.Filled.Home, 0),
+                                Triple("Search", Icons.Filled.Search, 1),
+                                Triple("Library", Icons.Filled.List, 2),
+                                Triple("Settings", Icons.Filled.Settings, 3),
+                            ).forEach { (label, icon, index) ->
+                                NavigationBarItem(
+                                    selected = tab == index && channel == null,
+                                    onClick = { vm.closeChannel(); tab = index },
+                                    icon = { Icon(icon, contentDescription = label) },
+                                    label = { Text(label) },
+                                )
+                            }
                         }
                     }
                 }
             },
         ) { padding ->
             Box(Modifier.fillMaxSize().padding(padding)) {
-                if (np != null) {
-                    BackHandler { vm.closePlayer() }
-                    PlayerScreen(
-                        vm,
-                        onClose = { vm.closePlayer() },
-                        onFullscreenToggle = { if (it) enterFullscreen() else exitFullscreen() },
-                        onShare = ::shareLink,
-                    )
-                } else {
-                    when (tab) {
+                when {
+                    showFullPlayer -> {
+                        BackHandler { vm.collapsePlayer() }
+                        PlayerScreen(
+                            vm,
+                            onFullscreenToggle = { if (it) enterFullscreen() else exitFullscreen() },
+                            onShare = ::shareLink,
+                        )
+                    }
+                    channel != null -> {
+                        BackHandler { vm.closeChannel() }
+                        ChannelScreen(vm)
+                    }
+                    else -> when (tab) {
                         0 -> FeedScreen(vm, onImport = ::launchImport, onSync = ::startYouTubeSync)
                         1 -> SearchScreen(vm)
-                        2 -> ChannelsScreen(vm, onImport = ::launchImport, onSync = ::startYouTubeSync)
+                        2 -> LibraryScreen(vm, onImport = ::launchImport, onSync = ::startYouTubeSync)
                         else -> SettingsScreen(
                             vm,
                             onImport = ::launchImport,
@@ -193,6 +214,22 @@ class MainActivity : ComponentActivity() {
                 icon = { CircularProgressIndicator() },
                 text = { Text(message) },
             )
+        }
+    }
+
+    private var askedForNotifications = false
+
+    private val notificationPermission =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
+
+    /** Android 13+: the playback and download notifications need permission. Asked once per launch. */
+    private fun askForNotificationPermission() {
+        if (askedForNotifications || Build.VERSION.SDK_INT < 33) return
+        askedForNotifications = true
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) !=
+            PackageManager.PERMISSION_GRANTED
+        ) {
+            notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
     }
 
@@ -294,7 +331,7 @@ class MainActivity : ComponentActivity() {
     override fun onUserLeaveHint() {
         super.onUserLeaveHint()
         // Pressing Home while a video plays pops it into a floating window.
-        if (vm.nowPlaying.value != null && vm.player.isPlaying) {
+        if (vm.nowPlaying.value != null && vm.player.isPlaying && vm.playerExpanded.value) {
             runCatching {
                 enterPictureInPictureMode(
                     PictureInPictureParams.Builder().setAspectRatio(Rational(16, 9)).build()

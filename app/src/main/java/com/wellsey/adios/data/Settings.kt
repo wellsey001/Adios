@@ -19,6 +19,22 @@ class Settings(context: Context) {
         get() = prefs.getBoolean("sb_enabled", true)
         set(v) = prefs.edit().putBoolean("sb_enabled", v).apply()
 
+    var hideShorts: Boolean
+        get() = prefs.getBoolean("hide_shorts", false)
+        set(v) = prefs.edit().putBoolean("hide_shorts", v).apply()
+
+    var hideWatched: Boolean
+        get() = prefs.getBoolean("hide_watched", false)
+        set(v) = prefs.edit().putBoolean("hide_watched", v).apply()
+
+    var resumePlayback: Boolean
+        get() = prefs.getBoolean("resume", true)
+        set(v) = prefs.edit().putBoolean("resume", v).apply()
+
+    var downloadHeight: Int
+        get() = prefs.getInt("download_height", 720)
+        set(v) = prefs.edit().putInt("download_height", v).apply()
+
     var sponsorBlockCategories: Set<String>
         get() = prefs.getStringSet("sb_categories", setOf("sponsor", "selfpromo", "interaction"))!!.toSet()
         set(v) = prefs.edit().putStringSet("sb_categories", v).apply()

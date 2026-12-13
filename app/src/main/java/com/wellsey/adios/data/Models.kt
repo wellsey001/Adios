@@ -18,6 +18,7 @@ data class VideoItem(
     val durationSeconds: Long? = null,
     val viewCount: Long? = null,
     val uploadedText: String? = null,
+    val isShort: Boolean = false,
 ) {
     val url: String get() = "https://www.youtube.com/watch?v=$id"
 }

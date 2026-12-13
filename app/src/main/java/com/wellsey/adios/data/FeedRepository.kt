@@ -80,6 +80,7 @@ class FeedRepository {
         var thumb: String? = null
         var views: Long? = null
         var author: String? = null
+        var isShort = false
         var tag: String? = null
 
         var event = parser.eventType
@@ -92,6 +93,11 @@ class FeedRepository {
                             inEntry = true
                             id = null; title = null; published = null
                             thumb = null; views = null; author = null
+                            isShort = false
+                        }
+                        "link" -> if (inEntry) {
+                            val href = parser.getAttributeValue(null, "href").orEmpty()
+                            if (href.contains("/shorts/")) isShort = true
                         }
                         "media:thumbnail" -> if (inEntry) thumb = parser.getAttributeValue(null, "url")
                         "media:statistics" -> if (inEntry) {
@@ -125,6 +131,7 @@ class FeedRepository {
                                         runCatching { OffsetDateTime.parse(it).toInstant().toEpochMilli() }.getOrNull()
                                     },
                                     viewCount = views,
+                                    isShort = isShort,
                                 )
                             )
                         }

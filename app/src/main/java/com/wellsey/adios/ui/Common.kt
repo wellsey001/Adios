@@ -6,7 +6,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -45,7 +47,7 @@ fun AdiosTheme(content: @Composable () -> Unit) {
 }
 
 @Composable
-fun VideoCard(video: VideoItem, onClick: () -> Unit) {
+fun VideoCard(video: VideoItem, progress: Float? = null, onClick: () -> Unit) {
     Column(
         Modifier
             .fillMaxWidth()
@@ -65,6 +67,34 @@ fun VideoCard(video: VideoItem, onClick: () -> Unit) {
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize(),
             )
+            if (progress != null && progress > 0.01f) {
+                Box(
+                    Modifier
+                        .align(Alignment.BottomStart)
+                        .fillMaxWidth()
+                        .height(4.dp)
+                        .background(Color(0x66FFFFFF))
+                ) {
+                    Box(
+                        Modifier
+                            .fillMaxWidth(progress)
+                            .fillMaxHeight()
+                            .background(Color(0xFFE8604C))
+                    )
+                }
+            }
+            if (video.isShort) {
+                Text(
+                    "Short",
+                    color = Color.White,
+                    fontSize = 12.sp,
+                    modifier = Modifier
+                        .align(Alignment.TopStart)
+                        .padding(6.dp)
+                        .background(Color(0xCC000000), RoundedCornerShape(4.dp))
+                        .padding(horizontal = 5.dp, vertical = 1.dp),
+                )
+            }
             video.durationSeconds?.let {
                 Text(
                     formatDuration(it),
@@ -72,7 +102,7 @@ fun VideoCard(video: VideoItem, onClick: () -> Unit) {
                     fontSize = 12.sp,
                     modifier = Modifier
                         .align(Alignment.BottomEnd)
-                        .padding(6.dp)
+                        .padding(bottom = 10.dp, end = 6.dp)
                         .background(Color(0xCC000000), RoundedCornerShape(4.dp))
                         .padding(horizontal = 5.dp, vertical = 1.dp),
                 )
@@ -148,4 +178,11 @@ fun formatAgo(millis: Long): String {
         diff < 31_536_000 -> plural(diff / 2_592_000, "month")
         else -> plural(diff / 31_536_000, "year")
     }
+}
+
+fun formatBytes(bytes: Long): String = when {
+    bytes >= 1L shl 30 -> "%.1f GB".format(bytes / (1L shl 30).toDouble())
+    bytes >= 1L shl 20 -> "%.0f MB".format(bytes / (1L shl 20).toDouble())
+    bytes > 0 -> "%.0f KB".format(bytes / 1024.0)
+    else -> ""
 }

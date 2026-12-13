@@ -92,6 +92,8 @@ dependencies {
     implementation("com.google.android.exoplayer:exoplayer-dash:2.19.1")
     implementation("com.google.android.exoplayer:exoplayer-hls:2.19.1")
     implementation("com.google.android.exoplayer:exoplayer-ui:2.19.1")
+    implementation("com.google.android.exoplayer:extension-mediasession:2.19.1")
+    implementation("androidx.media:media:1.7.0")
 
     // PO token generation (ported from NewPipe)
     implementation("io.reactivex.rxjava3:rxjava:3.1.10")
