@@ -105,6 +105,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        Opening.play(this, savedInstanceState, R.raw.opening, 0xFF0F2B28.toInt())
         handleIntent(intent)
 
         setContent {
