@@ -509,6 +509,14 @@ fun SettingsScreen(
         }
 
         HorizontalDivider(Modifier.padding(vertical = 8.dp))
+        SectionTitle("Look")
+        SettingRow("Opening animation", "Plays when you open Ad-iós") {
+            val ctx = androidx.compose.ui.platform.LocalContext.current
+            var opening by remember { mutableStateOf(com.wellsey.adios.Opening.isOn(ctx)) }
+            Switch(checked = opening, onCheckedChange = { opening = it; com.wellsey.adios.Opening.setOn(ctx, it) })
+        }
+
+        HorizontalDivider(Modifier.padding(vertical = 8.dp))
         SectionTitle("Feed")
         SettingRow("Hide Shorts", "Leave Shorts out of your subscription feed") {
             Switch(checked = filters.hideShorts, onCheckedChange = { vm.setHideShorts(it) })
