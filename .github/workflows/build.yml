@@ -40,16 +40,16 @@ jobs:
         run: |
           chmod +x gradlew
           ./gradlew assembleRelease --stacktrace
-          mv app/build/outputs/apk/release/app-release.apk "Adios-0.1.${{ github.run_number }}.apk"
+          mv app/build/outputs/apk/release/app-release.apk "Adios-1.0.${{ github.run_number }}.apk"
 
       - uses: actions/upload-artifact@v5
         with:
-          name: Adios-0.1.${{ github.run_number }}
+          name: Adios-1.0.${{ github.run_number }}
           path: Adios-*.apk
 
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.1.${{ github.run_number }}
-          name: Adios 0.1.${{ github.run_number }}
+          tag_name: v1.0.${{ github.run_number }}
+          name: Adios 1.0.${{ github.run_number }}
           files: Adios-*.apk
