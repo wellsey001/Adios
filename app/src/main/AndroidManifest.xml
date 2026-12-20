@@ -8,6 +8,10 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
+    <queries>
+        <package android:name="com.wellsey.knockoff" />
+    </queries>
+
     <application
         android:name=".AdiosApp"
         android:allowBackup="true"
@@ -64,5 +68,11 @@
             android:name=".player.PlaybackService"
             android:exported="false"
             android:foregroundServiceType="mediaPlayback" />
+        <!-- The link with Knock-Off: backups, the shared look, search and crash reports. It checks the caller is Knock-Off. -->
+        <provider
+            android:name="com.wellsey.adios.Suite"
+            android:authorities="com.wellsey.adios.suite"
+            android:exported="true"
+            android:initOrder="1000" />
     </application>
 </manifest>

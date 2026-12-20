@@ -43,7 +43,12 @@ private val AdiosColors = darkColorScheme(
 
 @Composable
 fun AdiosTheme(content: @Composable () -> Unit) {
-    MaterialTheme(colorScheme = AdiosColors, content = content)
+    // The accent picked for every app in Knock-Off, if there is one
+    val accent = com.wellsey.adios.Suite.accent(androidx.compose.ui.platform.LocalContext.current)
+    val colors = if (accent == 0) AdiosColors else Color(com.wellsey.adios.Suite.tuned(accent, true)).let {
+        AdiosColors.copy(primary = it, onPrimary = Color(0xFF101214), primaryContainer = androidx.compose.ui.graphics.lerp(it, Color.Black, 0.55f))
+    }
+    MaterialTheme(colorScheme = colors, content = content)
 }
 
 @Composable
