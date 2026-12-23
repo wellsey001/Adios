@@ -109,7 +109,9 @@ class MainActivity : ComponentActivity() {
         handleIntent(intent)
 
         setContent {
+        androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize()) {
             AdiosTheme {
+com.wellsey.adios.SeasonalTheme {
                 val np by vm.nowPlaying.collectAsState()
                 val expandedPlayer by vm.playerExpanded.collectAsState()
                 val landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
@@ -133,7 +135,11 @@ class MainActivity : ComponentActivity() {
                     else -> MainScaffold()
                 }
             }
+}
+        
+            if (!inPip) com.wellsey.adios.SeasonalLayer()
         }
+    }
     }
 
     @Composable

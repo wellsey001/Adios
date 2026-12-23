@@ -495,6 +495,7 @@ fun SettingsScreen(
             .verticalScroll(rememberScrollState())
     ) {
         TopAppBar(title = { Text("Settings") })
+        com.wellsey.adios.SeasonalSetting(Modifier.padding(horizontal = 16.dp))
 
         SectionTitle("Playback")
         Text(
